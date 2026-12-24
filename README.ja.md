@@ -11,8 +11,8 @@ operantkit-frontend は、Next.js で作った [OperantKit](https://github.com/O
 | ページ | 今の動作 |
 |---|---|
 | `/sim` | ブラウザ上のオペラント箱です。レバーをクリックすると反応になります。FR 5、FR 10、FI 15 秒、VI 10 秒、VI 30 秒は、WebAssembly にコンパイルした [contingency-rs](https://github.com/OperantKit/contingency-rs) が判定します。反応と強化子を数え、給餌器の音を鳴らし、累積記録を描きます。箱の下の VR・DRL・DRH・DRO・CONC のボタンは、箱の絵を切り替えて見せるだけです。 |
-| `/session-live` | 別の場所で走っているセッションの累積記録を、[session-visualizer](https://github.com/OperantKit/session-visualizer) の `http://127.0.0.1:8765/events` から読んでその場で描きます (`NEXT_PUBLIC_SESSION_VISUALIZER_URL` で変更できます)。読むだけで、セッションへは何も送りません。 |
-| `/cumulative-recorder` | キーボードで操作する累積記録器です。`http://127.0.0.1:8765` のバックエンドが必要ですが、そのバックエンドは OperantKit の organization で公開されていません。無い場合、ページにはデータが出ません。 |
+| `/session-live` | 別の場所で走っているセッションの累積記録を、[session-visualizer](https://github.com/OperantKit/session-visualizer) の `http://127.0.0.1:8765/events` から読んでその場で描きます (`NEXT_PUBLIC_SESSION_VISUALIZER_URL` で変更できます)。読むだけで、セッションへは何も送りません。反応と強化子の数、累積記録はセッションの分だけで、時間の 0 はセッションの開始です。馴化など、今のフェイズの名前も出します。セッションを分けて知らせないサーバでは、記録全体を出します。 |
+| `/cumulative-recorder` | キーボードで操作する累積記録器です。`http://127.0.0.1:8765` のバックエンドが必要ですが、そのバックエンドは OperantKit の organization で公開されていません。無い場合、ページにはデータが出ません。反応と強化子の数、反応率、累積記録は、`/session-live` と同じくセッションの分だけです。 |
 | `/data` | **作り物のデータ**の表・累積記録・反応率のグラフです。サーバ起動時に乱数で作った約 10 分ぶんのイベントで、どのスケジュールやセッションとも関係ありません。 |
 | `/settings` | FR・VR・FI・VI・EXT の条件を入力するフォームです。保存しても値はサーバのメモリに置かれるだけで、何も実行されません。 |
 | `/login`、`/register`、`/profile` | 見本のアカウント画面です。空でないユーザ名とパスワードなら何でも受け付け、ユーザ名をブラウザのローカルストレージに保存します。本当の認証はありません。 |

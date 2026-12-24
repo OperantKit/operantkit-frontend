@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import type { Snapshot } from "./useSnapshotStream";
+import type { SessionView } from "@/lib/sessionView";
 import {
   BASE_Y,
   PIP_PX,
@@ -15,20 +15,19 @@ import {
 } from "./geometry";
 
 type Props = {
-  snapshot: Snapshot | null;
+  view: SessionView;
   connectionState: "idle" | "connecting" | "live" | "stale";
 };
 
 // Photo-realistic kymograph shell whose pen tip is glued to the trace
 // endpoint. Responses, pips, and pen position are all derived from the
-// same snapshot in the same render.
-export function RecorderShell({ snapshot, connectionState }: Props) {
+// same view in the same render.
+export function RecorderShell({ view, connectionState }: Props) {
   const { d, endpoint, pips, windowLabel } = useMemo(() => {
-    const responses = snapshot?.response_times ?? [];
-    const rfs = snapshot?.reinforcement_times ?? [];
-    const wallT = snapshot?.last_event_time ?? 0;
+    const responses = view.responseTimes;
+    const rfs = view.reinforcementTimes;
     const maxT = Math.max(
-      wallT ?? 0,
+      view.elapsed,
       responses.length ? responses[responses.length - 1] : 0,
       rfs.length ? rfs[rfs.length - 1] : 0,
     );
@@ -43,7 +42,7 @@ export function RecorderShell({ snapshot, connectionState }: Props) {
       }));
     const windowLabel = `${xMin.toFixed(0)} – ${(xMin + windowSec).toFixed(0)} s`;
     return { d, endpoint, pips, windowLabel };
-  }, [snapshot]);
+  }, [view]);
 
   return (
     <section className="relative overflow-hidden rounded-xl border border-[#221612] bg-gradient-to-b from-[#6b4a2e] to-[#3a2a1b] shadow-lg">
@@ -95,6 +94,7 @@ export function RecorderShell({ snapshot, connectionState }: Props) {
       <footer className="flex items-center gap-4 px-6 pb-3 text-[11px] text-[#f1e4bd]">
         <span><span className="mr-1 inline-block h-2 w-3 bg-black align-middle" />response (step)</span>
         <span><span className="mr-1 inline-block h-2 w-[2px] border-l-2 border-[#b2400e] align-middle" />reinforcer (pip)</span>
+        {view.phase !== null && <span>phase: {view.phase}</span>}
         <span className={`ml-auto opacity-70 ${connectionState === "live" ? "text-emerald-300" : connectionState === "stale" ? "text-red-300" : ""}`}>
           {connectionState}
         </span>

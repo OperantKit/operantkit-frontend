@@ -19,28 +19,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-
-type SinkStats = {
-  emitted: number;
-  enqueued: number;
-  dropped: number;
-};
-
-type FitResult = {
-  name: string;
-  value: unknown | null;
-  error: string | null;
-};
-
-type Snapshot = {
-  wall_clock: number;
-  last_event_time: number | null;
-  response_times: number[];
-  reinforcement_times: number[];
-  state: string;
-  sink_stats: SinkStats;
-  fits: Record<string, FitResult> | null;
-};
+import { sessionView, type Snapshot } from "@/lib/sessionView";
 
 type CumulativePoint = { t: number; n: number };
 
@@ -83,17 +62,15 @@ export default function SessionLivePage() {
     };
   }, [url]);
 
-  const cumulative = useMemo(
-    () => toCumulative(snapshot?.response_times ?? []),
-    [snapshot?.response_times],
-  );
+  const view = useMemo(() => sessionView(snapshot), [snapshot]);
+  const cumulative = useMemo(() => toCumulative(view.responseTimes), [view]);
   const reinforcementPoints = useMemo(
     () =>
-      (snapshot?.reinforcement_times ?? []).map((t, i) => ({
+      view.reinforcementTimes.map((t, i) => ({
         t,
         n: i + 1,
       })),
-    [snapshot?.reinforcement_times],
+    [view],
   );
 
   return (
@@ -129,8 +106,9 @@ export default function SessionLivePage() {
         {snapshot && (
           <>
             <span>state: {snapshot.state}</span>
-            <span>responses: {snapshot.response_times.length}</span>
-            <span>reinforcers: {snapshot.reinforcement_times.length}</span>
+            {view.phase !== null && <span>phase: {view.phase}</span>}
+            <span>responses: {view.responseTimes.length}</span>
+            <span>reinforcers: {view.reinforcementTimes.length}</span>
             <span
               className={
                 snapshot.sink_stats.dropped > 0

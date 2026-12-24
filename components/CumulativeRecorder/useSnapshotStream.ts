@@ -1,15 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
-export type Snapshot = {
-  wall_clock: number;
-  last_event_time: number | null;
-  response_times: number[];
-  reinforcement_times: number[];
-  state: string;
-  sink_stats: { emitted: number; enqueued: number; dropped: number };
-};
+import type { Snapshot } from "@/lib/sessionView";
 
 // Subscribes to the canonical session-visualizer SSE stream. The stream
 // is the single source of truth for both the step-trace and the pen-tip

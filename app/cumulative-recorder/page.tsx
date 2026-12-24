@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { RecorderShell } from "@/components/CumulativeRecorder/RecorderShell";
 import { useSnapshotStream } from "@/components/CumulativeRecorder/useSnapshotStream";
+import { sessionView } from "@/lib/sessionView";
 
 const PRESETS = ["FR5", "FR10", "VR5", "VR10", "FI10s", "VI10s", "VI30s", "CRF", "EXT"] as const;
 
@@ -86,9 +87,10 @@ export default function CumulativeRecorderPage() {
     return () => document.removeEventListener("keydown", onKey);
   }, [post]);
 
-  const responses = snapshot?.response_times.length ?? status?.response_count ?? 0;
-  const reinforcers = snapshot?.reinforcement_times.length ?? status?.reinforcement_count ?? 0;
-  const elapsedMin = Math.max(1e-6, (snapshot?.last_event_time ?? status?.elapsed ?? 0) / 60);
+  const view = useMemo(() => sessionView(snapshot), [snapshot]);
+  const responses = snapshot ? view.responseTimes.length : (status?.response_count ?? 0);
+  const reinforcers = snapshot ? view.reinforcementTimes.length : (status?.reinforcement_count ?? 0);
+  const elapsedMin = Math.max(1e-6, (snapshot ? view.elapsed : (status?.elapsed ?? 0)) / 60);
   const rate = (responses / elapsedMin).toFixed(1);
 
   return (
@@ -154,7 +156,7 @@ export default function CumulativeRecorderPage() {
         </label>
       </section>
 
-      <RecorderShell snapshot={snapshot} connectionState={connectionState} />
+      <RecorderShell view={view} connectionState={connectionState} />
     </main>
   );
 }
